@@ -19,12 +19,18 @@ namespace kas {
 
         void push_layer(Layer* layer);
         void push_overlay(Layer* overlay);
+
+        Window& get_window() { return *m_window; }
+
+        static Application& get() { return *s_instance; }
     private:
         bool on_window_close(WindowCloseEvent& e);
     private:
         Scope<Window> m_window;
         bool m_running = true;
         LayerStack m_layer_stack;
+
+        static Application* s_instance;
     };
 
     Application* CreateApplication();

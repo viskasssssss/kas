@@ -53,3 +53,8 @@ The goal of kas is to create a powerful 3D game engine for easily building inter
 - Support for Mac, Linux, XBOX and PlayStation
 - High-fidelity physically-based 3D rendering
 - Integrated third-party 3D physics engine
+
+#### License
+<sup>
+Kas is distributed under the permissive <a href="LICENSE">MIT License</a>.
+</sup>

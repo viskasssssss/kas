@@ -13,14 +13,14 @@
 #include <Windowsx.h>
 
 namespace kas {
-    LRESULT CALLBACK WindowsWindow::window_proc(HWND hwnd, UINT u_msg, WPARAM w_param, LPARAM l_param) {
+    LRESULT CALLBACK window_proc(HWND hwnd, UINT u_msg, WPARAM w_param, LPARAM l_param) {
         if (u_msg == WM_NCCREATE) {
             auto* cs = reinterpret_cast<CREATESTRUCTW*>(l_param);
             SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(cs->lpCreateParams));
             return DefWindowProcW(hwnd, u_msg, w_param, l_param);
         }
 
-        WindowData* data = kas::win32::get_window_user_data<WindowData>(hwnd);
+        WindowsWindow::WindowData* data = kas::win32::get_window_user_data<WindowsWindow::WindowData>(hwnd);
         // make sure data is initialized!
         if (!data || !data->event_callback) {
             return DefWindowProcW(hwnd, u_msg, w_param, l_param);
@@ -186,6 +186,10 @@ namespace kas {
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
         }
+    }
+
+    void* WindowsWindow::get_native_handle() const {
+        return static_cast<void*>(m_hwnd);
     }
 }
 

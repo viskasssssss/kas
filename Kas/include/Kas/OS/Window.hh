@@ -25,6 +25,8 @@ namespace kas {
 
         virtual void on_update() = 0;
 
+        virtual void* get_native_handle() const = 0;
+
         virtual unsigned int get_width() const = 0;
         virtual unsigned int get_height() const = 0;
 

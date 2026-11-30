@@ -1,2 +1,8 @@
 # Build cache
 build/
+
+# VSCode cache
+.vscode/
+
+# Runtime/Shader cache
+.cache/

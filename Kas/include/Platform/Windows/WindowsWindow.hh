@@ -14,6 +14,8 @@ namespace kas {
 
         void on_update() override;
 
+        virtual void* get_native_handle() const override;
+
         inline unsigned int get_width() const override { return m_data.width; }
         inline unsigned int get_height() const override { return m_data.height; }
 
@@ -21,11 +23,7 @@ namespace kas {
     private:
         virtual void init(const WindowProps& props);
         virtual void shutdown();
-
-        static LRESULT CALLBACK WindowsWindow::window_proc(HWND hwnd, UINT u_msg, WPARAM w_param, LPARAM l_param);
-    private:
-        HWND m_hwnd;
-
+    public:
         struct WindowData {
             std::string title;
             unsigned int width, height;
@@ -33,7 +31,8 @@ namespace kas {
 
             EventCallbackFn event_callback;
         };
-
+    private:
+        HWND m_hwnd;
         WindowData m_data;
     };
 }

@@ -12,7 +12,7 @@ public:
     }
 
     void on_event(kas::Event& event) override {
-        KAS_INFO(event);
+        KAS_TRACE(event);
     }
 };
 

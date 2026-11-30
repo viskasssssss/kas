@@ -4,8 +4,18 @@
 
 #include "Kas/Core/Log.hh"
 
+
+#include "Kas/Graphics/API.hh"
+#include "Kas/Graphics/Shader.hh"
+
 namespace kas {
+
+    Application* Application::s_instance = nullptr;
+
     Application::Application() {
+        KAS_CORE_ASSERT(!s_instance, "Application already exists");
+		s_instance = this;
+
         m_window = Window::create();
         m_window->set_event_callback(KAS_BIND_EVENT_FN(Application::on_event));
     }
@@ -40,11 +50,26 @@ namespace kas {
     }
 
     void Application::run() {
+        Scope<GraphicsAPI> gapi = GraphicsAPI::create();
+        Ref<Shader> shader = gapi->create_shader("assets/shaders/main.slang");
+        if (shader->is_valid()) {
+            KAS_INFO("SHADER COMPILED SUCCESSFULLY");
+        } else {
+            KAS_ERROR("SHADER NOT COMPILED");
+        }
+
         while (m_running) {
             for (Layer* layer : m_layer_stack)
                 layer->on_update();
 
             m_window->on_update();
+
+            gapi->begin_render_pass();
+            auto command_list = gapi->get_command_list();
+            command_list->clear_color(0.1f, 0.12f, 0.16f);
+            command_list->bind_shader(*shader);
+            command_list->draw(3);
+            gapi->end_render_pass();
         }
     }
 }

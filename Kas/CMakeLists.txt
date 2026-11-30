@@ -9,6 +9,22 @@ add_library(Kas SHARED
     src/Event/KeyEvent.cc
     src/Event/MouseEvent.cc
 
+    # src/Graphics
+    src/Graphics/Shader.cc
+    src/Graphics/API.cc
+    src/Graphics/CommandList.cc
+    #           /NVRHI
+    src/Graphics/NVRHI/NVRHISys.cc
+    #           /Vulkan
+    src/Graphics/Vulkan/VulkanUtils.cc
+    src/Graphics/Vulkan/VulkanAPI.cc
+    src/Graphics/Vulkan/VulkanInstance.cc
+    src/Graphics/Vulkan/VulkanSurface.cc
+    src/Graphics/Vulkan/VulkanDevice.cc
+    src/Graphics/Vulkan/VulkanSwapChain.cc
+    src/Graphics/Vulkan/VulkanCommandList.cc
+    src/Graphics/Vulkan/VulkanShader.cc
+
     # src/Layer
     src/Layer/Layer.cc
     src/Layer/LayerStack.cc
@@ -22,7 +38,18 @@ add_library(Kas SHARED
     src/Platform/Windows/WindowsWindow.cc
 )
 
-target_link_libraries(Kas PRIVATE spdlog::spdlog)
+target_link_libraries(Kas PRIVATE
+    spdlog::spdlog
+    Vulkan::Vulkan
+    slang
+    nvrhi
+    nvrhi_vk
+)
+
+if(WIN32)
+    target_link_libraries(Kas PRIVATE nvrhi_d3d12)
+    target_compile_definitions(Kas PRIVATE UNICODE NOMINMAX VK_USE_PLATFORM_WIN32_KHR)
+endif()
 
 target_compile_definitions(Kas PRIVATE
     $<$<CONFIG:Debug>:KAS_DEBUG>
@@ -30,6 +57,6 @@ target_compile_definitions(Kas PRIVATE
 
 target_precompile_headers(Kas PRIVATE "include/kpch.hh")
 
-target_compile_definitions(Kas PRIVATE KAS_BUILD_DLL UNICODE)
+target_compile_definitions(Kas PRIVATE KAS_BUILD_DLL)
 
 target_include_directories(Kas PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
