@@ -4,10 +4,6 @@
 
 #include "Kas/Core/Log.hh"
 
-
-#include "Kas/Graphics/API.hh"
-#include "Kas/Graphics/Shader.hh"
-
 namespace kas {
 
     Application* Application::s_instance = nullptr;
@@ -18,6 +14,15 @@ namespace kas {
 
         m_window = Window::create();
         m_window->set_event_callback(KAS_BIND_EVENT_FN(Application::on_event));
+
+        m_gapi = GraphicsAPI::create();
+
+        m_shader = m_gapi->create_shader("assets/shaders/main.slang");
+        if (m_shader->is_valid()) {
+            KAS_INFO("SHADER COMPILED SUCCESSFULLY");
+        } else {
+            KAS_ERROR("SHADER NOT COMPILED");
+        }
     }
 
     Application::~Application() {
@@ -35,6 +40,7 @@ namespace kas {
     void Application::on_event(Event& e) {
         EventDispatcher dispatcher(e);
         dispatcher.dispatch<WindowCloseEvent>(KAS_BIND_EVENT_FN(Application::on_window_close));
+        dispatcher.dispatch<WindowResizeEvent>(KAS_BIND_EVENT_FN(Application::on_window_resize));
 
         for (auto it = m_layer_stack.end(); it != m_layer_stack.begin(); ) {
             (*--it)->on_event(e);
@@ -49,27 +55,25 @@ namespace kas {
         return true;
     }
 
-    void Application::run() {
-        Scope<GraphicsAPI> gapi = GraphicsAPI::create();
-        Ref<Shader> shader = gapi->create_shader("assets/shaders/main.slang");
-        if (shader->is_valid()) {
-            KAS_INFO("SHADER COMPILED SUCCESSFULLY");
-        } else {
-            KAS_ERROR("SHADER NOT COMPILED");
-        }
+    bool Application::on_window_resize(WindowResizeEvent& e) {
+        m_gapi->resize(e.get_width(), e.get_height());
 
+        return true;
+    }
+
+    void Application::run() {
         while (m_running) {
             for (Layer* layer : m_layer_stack)
                 layer->on_update();
 
             m_window->on_update();
 
-            gapi->begin_render_pass();
-            auto command_list = gapi->get_command_list();
+            m_gapi->begin_render_pass();
+            auto command_list = m_gapi->get_command_list();
             command_list->clear_color(0.1f, 0.12f, 0.16f);
-            command_list->bind_shader(*shader);
+            command_list->bind_shader(*m_shader);
             command_list->draw(3);
-            gapi->end_render_pass();
+            m_gapi->end_render_pass();
         }
     }
 }

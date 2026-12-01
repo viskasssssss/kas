@@ -27,9 +27,13 @@ namespace kas {
 		virtual void begin_render_pass() override;
 		virtual void end_render_pass() override;
 
+        virtual void resize(uint32_t width, uint32_t height) override;
+
         inline vulkan::Device& get_device() const { return *m_logical_device; }
         inline vulkan::SwapChain& get_swap_chain() const { return *m_swap_chain; }
         inline uint32_t get_image_index() const { return m_image_index; }
+    private:
+        bool recreate_swapchain();
     private:
         static constexpr uint32_t MAX_FRAMES_IN_FLIGHT = 2;
 
@@ -54,6 +58,11 @@ namespace kas {
         Ref<VulkanCommandList> m_command_list = nullptr;
 
         uint32_t m_image_index = 0;
+
+        uint32_t m_width = 1280;
+        uint32_t m_height = 720;
+
+        bool m_swapchain_dirty = false;
     };
 
 }

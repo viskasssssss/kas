@@ -6,6 +6,8 @@
 #include "Kas/Layer/LayerStack.hh"
 #include "Kas/Event/Event.hh"
 #include "Kas/Event/ApplicationEvent.hh"
+#include "Kas/Graphics/API.hh"
+#include "Kas/Graphics/Shader.hh"
 
 namespace kas {
     class KAS_API Application {
@@ -25,10 +27,15 @@ namespace kas {
         static Application& get() { return *s_instance; }
     private:
         bool on_window_close(WindowCloseEvent& e);
+        bool on_window_resize(WindowResizeEvent& e);
     private:
         Scope<Window> m_window;
         bool m_running = true;
         LayerStack m_layer_stack;
+
+        // TODO: remove
+        Scope<GraphicsAPI> m_gapi;
+        Ref<Shader> m_shader;
 
         static Application* s_instance;
     };

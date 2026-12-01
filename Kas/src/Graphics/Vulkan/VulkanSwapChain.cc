@@ -30,42 +30,51 @@ namespace kas::vulkan {
             return VK_PRESENT_MODE_FIFO_KHR;
         }
 
-        VkExtent2D choose_swap_extent(const VkSurfaceCapabilitiesKHR& capabilities) {
-            if (capabilities.currentExtent.width != std::numeric_limits<uint32_t>::max()) {
+        VkExtent2D choose_swap_extent(
+            const VkSurfaceCapabilitiesKHR& capabilities,
+            VkExtent2D requested_extent
+        )
+        {
+            if (capabilities.currentExtent.width !=
+                std::numeric_limits<uint32_t>::max())
+            {
                 return capabilities.currentExtent;
             }
 
-            VkExtent2D actual_extent = { 1280, 720 }; // fallback
+            requested_extent.width = std::clamp(
+                requested_extent.width,
+                capabilities.minImageExtent.width,
+                capabilities.maxImageExtent.width
+            );
 
-            #ifdef _WIN32
-                HWND hwnd = static_cast<HWND>(Application::get().get_window().get_native_handle());
-                RECT area{};
-                if (GetClientRect(hwnd, &area)) {
-                    actual_extent = {
-                        static_cast<uint32_t>(area.right),
-                        static_cast<uint32_t>(area.bottom)
-                    };
-                } else {
-                    KAS_CORE_ASSERT(false, "(Vulkan) Can't choose swap chain extent");
-                }
-            #else
-                #error Unsupported platform
-            #endif
+            requested_extent.height = std::clamp(
+                requested_extent.height,
+                capabilities.minImageExtent.height,
+                capabilities.maxImageExtent.height
+            );
 
-            actual_extent.width = std::clamp(actual_extent.width, capabilities.minImageExtent.width, capabilities.maxImageExtent.width);
-            actual_extent.height = std::clamp(actual_extent.height, capabilities.minImageExtent.height, capabilities.maxImageExtent.height);
-
-            return actual_extent;
+            return requested_extent;
         }
     }
 
-    SwapChain::SwapChain(VkPhysicalDevice physical_device, Device& device, Surface& surface)
-        : m_device(device) {
+    SwapChain::SwapChain(
+            VkPhysicalDevice physical_device,
+            Device& device,
+            Surface& surface,
+            VkExtent2D requested_extent
+    ) : m_device(device) {
         utils::SwapChainSupportDetails swap_chain_support = utils::query_swap_chain_support(physical_device, surface);
 
-        VkSurfaceFormatKHR surface_format = utils::choose_swap_surface_format(swap_chain_support.formats);
-        VkPresentModeKHR present_mode = utils::choose_swap_present_mode(swap_chain_support.present_modes);
-        VkExtent2D extent = utils::choose_swap_extent(swap_chain_support.capabilities);
+        VkSurfaceFormatKHR surface_format = 
+            utils::choose_swap_surface_format(swap_chain_support.formats);
+        VkPresentModeKHR present_mode = 
+            utils::choose_swap_present_mode(swap_chain_support.present_modes);
+        
+        VkExtent2D extent =
+            utils::choose_swap_extent(
+                swap_chain_support.capabilities,
+                requested_extent
+            );
 
         uint32_t image_count = swap_chain_support.capabilities.minImageCount + 1;
 

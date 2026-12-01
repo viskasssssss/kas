@@ -18,10 +18,16 @@ jobs:
           submodules: recursive
 
       - name: Install Vulkan SDK
-        uses: humbletim/install-vulkan-sdk@v1.2
-        with:
-          version: latest
-          cache: true
+        shell: pwsh
+        run: |
+          $version = (Invoke-RestMethod "https://lunarg.com").windows
+          $installer = "vulkansdk-windows-X64-$version.exe"
+          Invoke-WebRequest -Uri "https://lunarg.com" -OutFile $installer
+          Start-Process -FilePath ".\$installer" -ArgumentList "--accept-licenses --default-answer --confirm-command install" -Wait
+          Remove-Item $installer
+          $sdkPath = "C:\VulkanSDK\$version"
+          echo "VULKAN_SDK=$sdkPath" >> $env:GITHUB_ENV
+          echo "$sdkPath\Bin" >> $env:GITHUB_PATH
 
       - name: Configure CMake
         run: cmake -B build

@@ -44,6 +44,7 @@ target_link_libraries(Kas PRIVATE
     slang
     nvrhi
     nvrhi_vk
+    glm::glm
 )
 
 if(WIN32)
@@ -57,6 +58,11 @@ target_compile_definitions(Kas PRIVATE
 
 target_precompile_headers(Kas PRIVATE "include/kpch.hh")
 
-target_compile_definitions(Kas PRIVATE KAS_BUILD_DLL)
+target_compile_definitions(Kas PRIVATE 
+    KAS_BUILD_DLL
+    
+    GLM_FORCE_DEPTH_ZERO_TO_ONE
+    GLM_FORCE_RADIANS
+)
 
 target_include_directories(Kas PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")

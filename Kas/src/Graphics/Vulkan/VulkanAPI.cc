@@ -38,7 +38,10 @@ namespace kas {
         KAS_CORE_INFO("(Vulkan) Physical device selection done");
         m_logical_device = vulkan::Device::create(m_physical_device, *m_surface, *m_instance);
         KAS_CORE_INFO("(Vulkan) Logical device creation done");
-        m_swap_chain = vulkan::SwapChain::create(m_physical_device, *m_logical_device, *m_surface);
+        m_swap_chain = vulkan::SwapChain::create(
+            m_physical_device, *m_logical_device, *m_surface,
+            VkExtent2D { m_width, m_height }
+        );
         KAS_CORE_INFO("(Vulkan) Swap chain creation done");
         m_command_list = VulkanCommandList::create(m_logical_device->nvrhi(), *this);
         KAS_CORE_INFO("(Vulkan) Command list creation done");
@@ -80,6 +83,12 @@ namespace kas {
     }
 
 	void VulkanGraphicsAPI::begin_render_pass() {
+        if (m_swapchain_dirty)
+        {
+            if (!recreate_swapchain())
+                return;
+        }
+
         FrameResources& frame = m_frames[m_current_frame];
 
         if (frame.in_flight)
@@ -106,7 +115,7 @@ namespace kas {
 
         if (result == VK_ERROR_OUT_OF_DATE_KHR)
         {
-            KAS_CORE_ASSERT(false, "TODO: Recreate swapchain");
+            m_swapchain_dirty = true;
             return;
         }
 
@@ -179,5 +188,34 @@ namespace kas {
             (m_current_frame + 1) % MAX_FRAMES_IN_FLIGHT;
 
         m_logical_device->nvrhi()->runGarbageCollection();
+    }
+
+    void VulkanGraphicsAPI::resize(uint32_t width, uint32_t height) {
+        m_width = width;
+        m_height = height;
+
+        m_swapchain_dirty = true;
+    }
+
+    bool VulkanGraphicsAPI::recreate_swapchain() {
+        if (m_width == 0 || m_height == 0)
+            return false;
+
+        // the swap chain destructor already waits for device idle and releases its nvrhi wrappers and native resources
+        m_swap_chain.reset();
+
+        m_swap_chain = vulkan::SwapChain::create(
+            m_physical_device,
+            *m_logical_device,
+            *m_surface,
+            VkExtent2D{ m_width, m_height }
+        );
+
+        m_image_index = 0;
+        m_swapchain_dirty = false;
+
+        KAS_CORE_INFO("(Vulkan) Swapchain recreated");
+
+        return true;
     }
 }

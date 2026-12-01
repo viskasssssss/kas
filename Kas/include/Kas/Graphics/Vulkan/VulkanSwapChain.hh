@@ -16,9 +16,15 @@ namespace kas::vulkan {
         SwapChain(SwapChain&&) = delete;
         SwapChain& operator=(SwapChain&&) = delete;
 
-        SwapChain(VkPhysicalDevice physical_device, Device& device, Surface& surface);
+        SwapChain(
+            VkPhysicalDevice physical_device,
+            Device& device,
+            Surface& surface,
+            VkExtent2D requested_extent
+        );
         ~SwapChain();
 
+        VkExtent2D extent() const { return m_swap_chain_extent; }
         std::vector<::nvrhi::FramebufferHandle> get_framebuffers() const { return m_swap_chain_framebuffers; }
         VkSemaphore get_render_finished_semaphore(uint32_t image_index) const
         {
@@ -27,8 +33,18 @@ namespace kas::vulkan {
 
         VkSwapchainKHR raw() const { return m_swap_chain; }
 
-        static Scope<SwapChain> create(VkPhysicalDevice physical_device, Device& device, Surface& surface) {
-            return create_scope<SwapChain>(physical_device, device, surface);
+        static Scope<SwapChain> create(
+            VkPhysicalDevice physical_device,
+            Device& device,
+            Surface& surface,
+            VkExtent2D requested_extent
+        ) {
+            return create_scope<SwapChain>(
+                physical_device,
+                device,
+                surface,
+                requested_extent
+            );
         }
     private:
         VkSwapchainKHR m_swap_chain;

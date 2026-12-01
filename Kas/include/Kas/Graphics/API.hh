@@ -26,6 +26,8 @@ namespace kas {
 		virtual void begin_render_pass() = 0;
 		virtual void end_render_pass() = 0;
 
+		virtual void resize(uint32_t width, uint32_t height) = 0;
+
 		static API get_api() { return s_api; }
 		static Scope<GraphicsAPI> create();
 	private:
