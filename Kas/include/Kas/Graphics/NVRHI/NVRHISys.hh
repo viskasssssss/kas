@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Kas/Core/Defines.hh"
+#include "Kas/Graphics/Buffer.hh"
 
 #include <slang.h>
 #include <slang-com-ptr.h>
@@ -44,6 +45,10 @@ namespace kas::nvrhi {
             const char* profile;
             const char* folder_and_ext;
         };
+
+        ::nvrhi::Format shader_data_type_to_nvrhi_format(ShaderDataType type);
+
+        std::vector<::nvrhi::VertexAttributeDesc> create_nvrhi_vertex_attributes(const BufferLayout& layout, uint32_t buffer_slot = 0, bool is_instanced = false);
 
         FormatInfo get_format_info(ShaderTargetFormat format);
 

@@ -18,10 +18,11 @@ namespace kas {
         virtual void close() override;
 
         virtual void draw(int vertex_count) override;
+        virtual void draw_indexed(int index_count) override;
 
-        virtual void clear_color(float r, float g, float b) override;
+        virtual void clear_color(math::vec3 color) override;
 
-        virtual void bind_shader(Shader& shader) override;
+        virtual void bind_state(VertexBuffer& vb, IndexBuffer& ib, Shader& shader) override;
 
         static Ref<VulkanCommandList> create(::nvrhi::DeviceHandle nvrhi_device, VulkanGraphicsAPI& api) {
             return create_ref<VulkanCommandList>(nvrhi_device, api);

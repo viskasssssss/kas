@@ -11,6 +11,7 @@ add_library(Kas SHARED
 
     # src/Graphics
     src/Graphics/Shader.cc
+    src/Graphics/Buffer.cc
     src/Graphics/API.cc
     src/Graphics/CommandList.cc
     #           /NVRHI
@@ -24,6 +25,7 @@ add_library(Kas SHARED
     src/Graphics/Vulkan/VulkanSwapChain.cc
     src/Graphics/Vulkan/VulkanCommandList.cc
     src/Graphics/Vulkan/VulkanShader.cc
+    src/Graphics/Vulkan/VulkanBuffer.cc
 
     # src/Layer
     src/Layer/Layer.cc
@@ -44,8 +46,9 @@ target_link_libraries(Kas PRIVATE
     slang
     nvrhi
     nvrhi_vk
-    glm::glm
 )
+
+target_link_libraries(Kas PUBLIC glm::glm)
 
 if(WIN32)
     target_link_libraries(Kas PRIVATE nvrhi_d3d12)
@@ -60,7 +63,7 @@ target_precompile_headers(Kas PRIVATE "include/kpch.hh")
 
 target_compile_definitions(Kas PRIVATE 
     KAS_BUILD_DLL
-    
+
     GLM_FORCE_DEPTH_ZERO_TO_ONE
     GLM_FORCE_RADIANS
 )

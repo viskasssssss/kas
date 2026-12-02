@@ -17,12 +17,37 @@ namespace kas {
 
         m_gapi = GraphicsAPI::create();
 
-        m_shader = m_gapi->create_shader("assets/shaders/main.slang");
+        BufferLayout layout = {
+            { ShaderDataType::Float3, "POSITION" },
+            { ShaderDataType::Float3, "COLOR" },
+        };
+
+        m_shader = m_gapi->create_shader("assets/shaders/main.slang", layout);
         if (m_shader->is_valid()) {
             KAS_INFO("SHADER COMPILED SUCCESSFULLY");
         } else {
             KAS_ERROR("SHADER NOT COMPILED");
         }
+
+        float vertices[] = {
+            -0.9f, -0.5f, 0.0f,        1.0f, 0.0f, 0.0f,
+            -0.3f, -0.5f, 0.0f,        0.0f, 1.0f, 0.0f,
+            -0.6f,  0.5f, 0.0f,        0.0f, 0.0f, 1.0f,
+             0.3f, -0.5f, 0.0f,        1.0f, 1.0f, 0.0f,
+             0.0f,  0.5f, 0.0f,        0.0f, 1.0f, 1.0f,
+             0.9f, -0.5f, 0.0f,        1.0f, 0.0f, 1.0f,
+             0.6f,  0.5f, 0.0f,        1.0f, 1.0f, 1.0f
+        };
+
+        uint32_t indices[] = {
+            0, 1, 2,
+            1, 3, 4,
+            3, 5, 6
+        };
+
+        m_vertex_buffer = m_gapi->create_vertex_buffer(vertices, sizeof(vertices));
+
+        m_index_buffer = m_gapi->create_index_buffer(indices, sizeof(indices));
     }
 
     Application::~Application() {
@@ -70,9 +95,9 @@ namespace kas {
 
             m_gapi->begin_render_pass();
             auto command_list = m_gapi->get_command_list();
-            command_list->clear_color(0.1f, 0.12f, 0.16f);
-            command_list->bind_shader(*m_shader);
-            command_list->draw(3);
+            command_list->clear_color({ 0.1f, 0.12f, 0.16f });
+            command_list->bind_state(*m_vertex_buffer, *m_index_buffer, *m_shader);
+            command_list->draw_indexed(9);
             m_gapi->end_render_pass();
         }
     }

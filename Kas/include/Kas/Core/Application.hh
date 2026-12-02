@@ -36,6 +36,8 @@ namespace kas {
         // TODO: remove
         Scope<GraphicsAPI> m_gapi;
         Ref<Shader> m_shader;
+        Ref<VertexBuffer> m_vertex_buffer;
+        Ref<IndexBuffer> m_index_buffer;
 
         static Application* s_instance;
     };

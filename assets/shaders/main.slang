@@ -1,13 +1,6 @@
-static const float2 positions[3] = {
-    { 0.0, 0.5 },
-    { -0.5, -0.5 },
-    { 0.5, -0.5 },
-};
-
-static const float3 colors[3] = {
-    { 1.0, 0.0, 0.0 },
-    { 0.0, 1.0, 0.0 },
-    { 0.0, 0.0, 1.0 },
+struct VertexInput {
+    float3 position : POSITION;
+    float3 color : COLOR;
 };
 
 struct VertexOutput {
@@ -16,10 +9,10 @@ struct VertexOutput {
 };
 
 [shader("vertex")]
-VertexOutput vertexMain(uint vertex_id: SV_VertexID) {
+VertexOutput vertexMain(VertexInput input) {
     VertexOutput output;
-    output.position = float4(positions[vertex_id], 0.0, 1.0);
-    output.color = colors[vertex_id];
+    output.position = float4(input.position, 1.0);
+    output.color = input.color;
     return output;
 }
 

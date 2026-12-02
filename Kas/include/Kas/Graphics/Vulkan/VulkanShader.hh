@@ -9,7 +9,7 @@ namespace kas {
 
     class VulkanShader : public Shader {
     public:
-        VulkanShader(GraphicsAPI& api, const std::string& filepath);
+        VulkanShader(GraphicsAPI& api, const std::string& filepath, BufferLayout layout);
 
         virtual bool is_valid() const override { return m_valid; }
 
@@ -18,6 +18,7 @@ namespace kas {
         std::vector<uint8_t> m_vertex_bytecode;
         std::vector<uint8_t> m_fragment_bytecode;
 
+        ::nvrhi::InputLayoutHandle m_input_layout;
         ::nvrhi::GraphicsPipelineHandle m_pipeline;
 
         bool m_valid = false;

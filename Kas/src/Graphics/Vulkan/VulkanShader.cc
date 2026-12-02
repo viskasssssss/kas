@@ -5,7 +5,7 @@
 
 namespace kas {
 
-    VulkanShader::VulkanShader(GraphicsAPI& api, const std::string& filepath) {
+    VulkanShader::VulkanShader(GraphicsAPI& api, const std::string& filepath, BufferLayout layout) {
         VulkanGraphicsAPI& converted_api = dynamic_cast<VulkanGraphicsAPI&>(api);
 
         // TODO: don't create it everytime, store it somewhere
@@ -75,12 +75,19 @@ namespace kas {
             return;
         }
 
+        auto attributes = nvrhi::utils::create_nvrhi_vertex_attributes(layout);
+        m_input_layout = nvrhi_device->createInputLayout(
+            attributes.data(),
+            static_cast<uint32_t>(attributes.size())
+        );
+
         ::nvrhi::GraphicsPipelineDesc pipeline_desc;
         pipeline_desc.VS = vertex_shader;
         pipeline_desc.PS = fragment_shader;
         pipeline_desc.primType = ::nvrhi::PrimitiveType::TriangleList;
         pipeline_desc.renderState.depthStencilState.depthTestEnable = false;
         pipeline_desc.renderState.rasterState.cullMode = ::nvrhi::RasterCullMode::None;
+        pipeline_desc.setInputLayout(m_input_layout);
 
         m_pipeline = nvrhi_device->createGraphicsPipeline(pipeline_desc, swap_chain_framebuffers[0]->getFramebufferInfo());
 

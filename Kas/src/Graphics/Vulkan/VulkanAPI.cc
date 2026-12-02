@@ -74,8 +74,20 @@ namespace kas {
         }
     }
 
-    Ref<Shader> VulkanGraphicsAPI::create_shader(const std::string& filepath) {
-        return Shader::create(*this, filepath);
+    Ref<VertexBuffer> VulkanGraphicsAPI::create_vertex_buffer(uint64_t size) {
+        return VertexBuffer::create(*this, size);
+    }
+
+	Ref<VertexBuffer> VulkanGraphicsAPI::create_vertex_buffer(float* vertices, uint64_t size) {
+        return VertexBuffer::create(*this, vertices, size);
+    }
+
+	Ref<IndexBuffer> VulkanGraphicsAPI::create_index_buffer(uint32_t* indices, uint64_t count) {
+        return IndexBuffer::create(*this, indices, count);
+    }
+
+    Ref<Shader> VulkanGraphicsAPI::create_shader(const std::string& filepath, BufferLayout layout) {
+        return Shader::create(*this, filepath, layout);
     }
 
     Ref<CommandList> VulkanGraphicsAPI::get_command_list() const {

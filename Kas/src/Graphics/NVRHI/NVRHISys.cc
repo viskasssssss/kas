@@ -20,6 +20,76 @@ namespace kas::nvrhi {
 
     namespace utils {
 
+        ::nvrhi::Format shader_data_type_to_nvrhi_format(ShaderDataType type) {
+            switch (type)
+            {
+                case ShaderDataType::Float:    return ::nvrhi::Format::R32_FLOAT;
+                case ShaderDataType::Float2:   return ::nvrhi::Format::RG32_FLOAT;
+                case ShaderDataType::Float3:   return ::nvrhi::Format::RGB32_FLOAT;
+                case ShaderDataType::Float4:   return ::nvrhi::Format::RGBA32_FLOAT;
+                case ShaderDataType::Mat3:     return ::nvrhi::Format::RGB32_FLOAT;
+                case ShaderDataType::Mat4:     return ::nvrhi::Format::RGBA32_FLOAT;
+                case ShaderDataType::Int:      return ::nvrhi::Format::R32_SINT;
+                case ShaderDataType::Int2:     return ::nvrhi::Format::RG32_SINT;
+                case ShaderDataType::Int3:     return ::nvrhi::Format::RGB32_SINT;
+                case ShaderDataType::Int4:     return ::nvrhi::Format::RGBA32_SINT;
+                case ShaderDataType::Bool:     return ::nvrhi::Format::R8_UINT;
+            }
+
+            KAS_CORE_ASSERT(false, "Unknown ShaderDataType");
+            return ::nvrhi::Format::UNKNOWN;
+        }
+
+        std::vector<::nvrhi::VertexAttributeDesc> create_nvrhi_vertex_attributes(const BufferLayout& layout, uint32_t buffer_slot, bool is_instanced) {
+            std::vector<::nvrhi::VertexAttributeDesc> attributes;
+            uint32_t stride = layout.get_stride();
+
+            for (const auto& element : layout)
+            {
+                switch (element.type)
+                {
+                    case ShaderDataType::Mat3:
+                    case ShaderDataType::Mat4:
+                    {
+                        uint32_t count = element.get_component_count();
+                        uint32_t rowSize = sizeof(float) * count;
+                        ::nvrhi::Format format = shader_data_type_to_nvrhi_format(element.type);
+
+                        for (uint32_t i = 0; i < count; i++)
+                        {
+                            auto desc = ::nvrhi::VertexAttributeDesc()
+                                .setName(element.name)
+                                .setFormat(format)
+                                .setBufferIndex(buffer_slot)
+                                .setOffset(static_cast<uint32_t>(element.offset + rowSize * i))
+                                .setElementStride(stride)
+                                .setArraySize(1)
+                                .setIsInstanced(is_instanced);
+
+                            attributes.push_back(desc);
+                        }
+                        break;
+                    }
+                    default:
+                    {
+                        auto desc = ::nvrhi::VertexAttributeDesc()
+                            .setName(element.name)
+                            .setFormat(shader_data_type_to_nvrhi_format(element.type))
+                            .setBufferIndex(buffer_slot)
+                            .setOffset(static_cast<uint32_t>(element.offset))
+                            .setElementStride(stride)
+                            .setArraySize(1)
+                            .setIsInstanced(is_instanced);
+
+                        attributes.push_back(desc);
+                        break;
+                    }
+                }
+            }
+
+            return attributes;
+        }
+
         FormatInfo get_format_info(ShaderTargetFormat format) {
             switch (format) {
                 case ShaderTargetFormat::SPIRV:
