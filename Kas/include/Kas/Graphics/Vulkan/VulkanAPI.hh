@@ -18,13 +18,14 @@ namespace kas {
     public:
         VulkanGraphicsAPI();
         ~VulkanGraphicsAPI();
-        
+
 		virtual void init() override;
 
+		virtual Ref<Texture2D> create_texture_2d(const std::string& filepath) override;
         virtual Ref<VertexBuffer> create_vertex_buffer(uint64_t size) override;
 		virtual Ref<VertexBuffer> create_vertex_buffer(float* vertices, uint64_t size) override;
 		virtual Ref<IndexBuffer> create_index_buffer(uint32_t* indices, uint64_t count) override;
-        virtual Ref<Shader> create_shader(const std::string& filepath, BufferLayout layout) override;
+        virtual Ref<Shader> create_shader(const std::string& filepath, BufferLayout buffer_layout, BindingLayout binding_layout) override;
 
         virtual Ref<CommandList> get_command_list() const override;
 		virtual void begin_render_pass() override;

@@ -22,7 +22,7 @@ namespace kas {
         EventCategoryMouseButton = BIT(4),
     };
 
-#define EVENT_CLASS_TYPE(type) static EventType get_static_type() { return EventType::##type; }\
+#define EVENT_CLASS_TYPE(type) static EventType get_static_type() { return EventType::type; }\
                                 virtual EventType get_event_type() const override { return get_static_type(); }\
                                 virtual const char* get_name() const override { return #type; }
 
@@ -31,7 +31,7 @@ namespace kas {
     class KAS_API Event {
     public:
         bool handled = false;
-        
+
         virtual EventType get_event_type() const = 0;
         virtual const char* get_name() const = 0;
         virtual int get_category_flags() const = 0;

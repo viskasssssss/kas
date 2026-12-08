@@ -10,6 +10,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(Vulkan REQUIRED)
 
 ### spdlog
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
 FetchContent_Declare(
     spdlog
     GIT_REPOSITORY https://github.com/gabime/spdlog.git
@@ -59,6 +61,53 @@ FetchContent_Declare(
 )
 
 FetchContent_MakeAvailable(glm)
+###
+
+### imgui
+FetchContent_Declare(
+    imgui
+    GIT_REPOSITORY https://github.com/ocornut/imgui.git
+    GIT_TAG        v1.91.8 # или 'docking'
+)
+FetchContent_MakeAvailable(imgui)
+
+add_library(imgui STATIC
+    ${imgui_SOURCE_DIR}/imgui.cpp
+    ${imgui_SOURCE_DIR}/imgui_demo.cpp
+    ${imgui_SOURCE_DIR}/imgui_draw.cpp
+    ${imgui_SOURCE_DIR}/imgui_tables.cpp
+    ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+)
+add_library(imgui::imgui ALIAS imgui)
+
+target_include_directories(imgui PUBLIC
+    ${imgui_SOURCE_DIR}
+    ${imgui_SOURCE_DIR}/backends
+)
+
+if(WIN32)
+    target_sources(imgui PRIVATE
+        ${imgui_SOURCE_DIR}/backends/imgui_impl_win32.cpp
+    )
+    target_link_libraries(imgui PUBLIC dwmapi)
+endif()
+###
+
+### stb_image
+add_library(stb_image STATIC vendor/stb/stb_image.cc)
+target_include_directories(stb_image PUBLIC vendor/stb)
+
+add_library(stb::stb_image ALIAS stb_image)
+###
+
+### SDL3
+FetchContent_Declare(
+  SDL3
+  GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
+  GIT_TAG release-3.4.22
+  GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(SDL3)
 ###
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")

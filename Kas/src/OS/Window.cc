@@ -1,3 +1,4 @@
+#include "Platform/Linux/LinuxWindow.hh"
 #include "kpch.hh"
 #include "Kas/OS/Window.hh"
 
@@ -7,8 +8,10 @@
 
 namespace kas {
     Scope<Window> Window::create(const WindowProps& props) {
-    #ifdef KAS_PLATFORM_WINDOWS
+    #if defined(KAS_PLATFORM_WINDOWS)
         return create_scope<WindowsWindow>(props);
+    #elif defined(KAS_PLATFORM_LINUX)
+        return create_scope<LinuxWindow>(props);
     #else
         KAS_CORE_ASSERT(false, "Unknown platform");
         return nullptr;

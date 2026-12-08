@@ -29,13 +29,24 @@ namespace kas {
 
 #ifdef _WIN32
     #define KAS_PLATFORM_WINDOWS
-    #ifdef KAS_BUILD_DLL
-        #define KAS_API __declspec(dllexport)
-    #else
-        #define KAS_API __declspec(dllimport)
-    #endif
+#elif defined(__linux__) || defined(__gnu_linux__)
+    #define KAS_PLATFORM_LINUX 1
 #else
     #error Unsupported platform
+#endif
+
+#ifdef KAS_BUILD_DLL
+    #ifdef _MSC_VER
+        #define KAS_API __declspec(dllexport)
+    #else
+        #define KAS_API __attribute__((visibility("default")))
+    #endif
+#else
+    #ifdef _MSC_VER
+        #define KAS_API __declspec(dllimport)
+    #else
+        #define KAS_API
+    #endif
 #endif
 
 #ifdef KAS_DEBUG

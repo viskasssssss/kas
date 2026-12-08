@@ -1,13 +1,19 @@
+#include "SDL3/SDL_video.h"
 #include "kpch.hh"
 #include "Kas/Graphics/Vulkan/VulkanSurface.hh"
 
 #include "Kas/Core/Application.hh"
 
+#if defined(KAS_PLATFORM_LINUX)
+#include <SDL3/SDL_vulkan.h>
+
+#endif
+
 namespace kas::vulkan {
 
     Surface::Surface(Instance& instance)
         : m_instance(instance) {
-        #ifdef _WIN32
+        #if defined(_WIN32)
             HINSTANCE h_instance = GetModuleHandle(NULL);
             HWND hwnd = static_cast<HWND>(Application::get().get_window().get_native_handle());
 
@@ -20,7 +26,12 @@ namespace kas::vulkan {
                 KAS_CORE_ASSERT(false, "(Vulkan) Win32 surface creation failed");
                 return;
             }
-
+        #elif defined(KAS_PLATFORM_LINUX)
+            SDL_Window* window = static_cast<SDL_Window*>(Application::get().get_window().get_native_handle());
+            if (!SDL_Vulkan_CreateSurface(window, instance.raw(), NULL, &m_surface)) {
+                KAS_CORE_ASSERT(false, "(Vulkan) SDL3 surface creation failed: {}", SDL_GetError());
+                return;
+            }
         #endif
     }
 

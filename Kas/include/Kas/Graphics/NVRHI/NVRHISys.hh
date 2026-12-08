@@ -9,6 +9,8 @@
 #include <nvrhi/nvrhi.h>
 #include <nvrhi/utils.h>
 
+#include <stb_image.h>
+
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -31,7 +33,7 @@ namespace kas::nvrhi {
             }
         }
     };
-    
+
     enum class ShaderTargetFormat {
         SPIRV,
         DXBC,
@@ -65,6 +67,13 @@ namespace kas::nvrhi {
         const std::string& entry_point_name,
         ShaderTargetFormat format,
         std::vector<uint8_t>& out_bytecode
+    );
+
+    ::nvrhi::TextureHandle load_texture_from_file(
+        ::nvrhi::IDevice* device,
+        ::nvrhi::ICommandList* command_list,
+        const std::string& filepath,
+        bool is_srgb = true
     );
 
 }

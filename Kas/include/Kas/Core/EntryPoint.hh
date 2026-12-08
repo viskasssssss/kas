@@ -1,6 +1,6 @@
 #pragma once
 
-#ifdef _WIN32
+#if defined(KAS_PLATFORM_WINDOWS) || defined(KAS_PLATFORM_LINUX)
 
 extern kas::Application* kas::CreateApplication();
 

@@ -64,7 +64,7 @@ namespace kas::vulkan {
 
         std::vector<VkDeviceQueueCreateInfo> queue_create_infos;
         std::set<uint32_t> unique_queue_families = {
-            indices.graphics_family.value(), 
+            indices.graphics_family.value(),
             indices.present_family.value()
         };
 

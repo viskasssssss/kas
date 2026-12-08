@@ -23,10 +23,13 @@
 > This section describes Testbed build. Kas doesn't have an editor yet.
 
 You'll need:
+- Linux / Windows
 - CMake 3.21+ 
 - C++ 17 capable compiler
 - Vulkan SDK 1.4+
 - Any build system supported by CMake (Ninja / VS 2022 / Make)
+
+> Please note that Windows support is experimental and not tested! (for more details see [Additional Notes](#additional-notes))
 
 Start by cloning the repository with
 
@@ -50,9 +53,13 @@ The goal of kas is to create a powerful 3D game engine for easily building inter
 ### Planned features:
 - Luau Scripting
 - Logic Circuits (visual scripting nodes used for easily writing logic for materials, objects, and much more)
-- Support for Mac, Linux, XBOX and PlayStation
+- Support for Mac, XBOX and PlayStation
 - High-fidelity physically-based 3D rendering
 - Integrated third-party 3D physics engine
+
+## Additional Notes
+
+Starting from [`f5457b9`](https://github.com/viskasssssss/kas/commit/f5457b97e70f8b253a409d1dc16b73520edb16a7), kas is fully developed on Arch Linux, so please share any feedback if you experience any trouble on other currently supported platforms. Thank you!
 
 #### License
 <sup>

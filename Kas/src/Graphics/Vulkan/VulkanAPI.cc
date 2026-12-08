@@ -28,7 +28,7 @@ namespace kas {
             }
         }
     }
-    
+
     void VulkanGraphicsAPI::init() {
         m_instance = vulkan::Instance::create("Unknown");
         KAS_CORE_INFO("(Vulkan) Instance creation done");
@@ -74,6 +74,10 @@ namespace kas {
         }
     }
 
+    Ref<Texture2D> VulkanGraphicsAPI::create_texture_2d(const std::string& filepath) {
+        return Texture2D::create(*this, filepath);
+    }
+
     Ref<VertexBuffer> VulkanGraphicsAPI::create_vertex_buffer(uint64_t size) {
         return VertexBuffer::create(*this, size);
     }
@@ -86,8 +90,8 @@ namespace kas {
         return IndexBuffer::create(*this, indices, count);
     }
 
-    Ref<Shader> VulkanGraphicsAPI::create_shader(const std::string& filepath, BufferLayout layout) {
-        return Shader::create(*this, filepath, layout);
+    Ref<Shader> VulkanGraphicsAPI::create_shader(const std::string& filepath, BufferLayout buffer_layout, BindingLayout binding_layout) {
+        return Shader::create(*this, filepath, buffer_layout, binding_layout);
     }
 
     Ref<CommandList> VulkanGraphicsAPI::get_command_list() const {

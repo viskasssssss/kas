@@ -6,9 +6,10 @@
 
 #include <vulkan/vulkan.h>
 #include <nvrhi/vulkan.h>
+#include <nvrhi/utils.h>
 
 namespace kas::vulkan {
-    
+
     class Device {
     public:
         Device(VkPhysicalDevice physical_device, Surface& surface, Instance& instance);

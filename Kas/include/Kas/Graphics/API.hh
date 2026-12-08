@@ -3,6 +3,8 @@
 #include "Kas/Core/Defines.hh"
 
 #include "Kas/Graphics/CommandList.hh"
+#include "Kas/Graphics/Texture.hh"
+#include "vulkan/vulkan.hpp"
 
 namespace kas {
 
@@ -22,10 +24,11 @@ namespace kas {
 
 		virtual void init() = 0;
 
+		virtual Ref<Texture2D> create_texture_2d(const std::string& filepath) = 0;
 		virtual Ref<VertexBuffer> create_vertex_buffer(uint64_t size) = 0;
 		virtual Ref<VertexBuffer> create_vertex_buffer(float* vertices, uint64_t size) = 0;
 		virtual Ref<IndexBuffer> create_index_buffer(uint32_t* indices, uint64_t count) = 0;
-		virtual Ref<Shader> create_shader(const std::string& filepath, BufferLayout layout) = 0;
+		virtual Ref<Shader> create_shader(const std::string& filepath, BufferLayout buffer_layout, BindingLayout binding_layout) = 0;
 
 		virtual Ref<CommandList> get_command_list() const = 0;
 		virtual void begin_render_pass() = 0;

@@ -1,6 +1,10 @@
 #include "kpch.hh"
 #include "Kas/Graphics/Vulkan/VulkanUtils.hh"
 
+#if defined(KAS_PLATFORM_LINUX)
+#include <SDL3/SDL_vulkan.h>
+#endif
+
 namespace kas::vulkan::utils {
 
     ::nvrhi::Format convert_vk_format_to_nvrhi(VkFormat format)
@@ -25,13 +29,13 @@ namespace kas::vulkan::utils {
 
         if (message_severity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT) {
             KAS_CORE_ERROR("(Vulkan VL) {}", p_callback_data->pMessage);
-        } 
+        }
         else if (message_severity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT) {
             KAS_CORE_WARN("(Vulkan VL) {}", p_callback_data->pMessage);
-        } 
+        }
         else if (message_severity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT) {
             KAS_CORE_INFO("(Vulkan VL) {}", p_callback_data->pMessage);
-        } 
+        }
         else if (message_severity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT) {
             KAS_CORE_TRACE("(Vulkan VL) {}", p_callback_data->pMessage);
         }
@@ -40,9 +44,9 @@ namespace kas::vulkan::utils {
     }
 
     VkResult create_debug_utils_messenger_ext(
-        VkInstance instance, 
-        const VkDebugUtilsMessengerCreateInfoEXT* p_create_info, 
-        const VkAllocationCallbacks* p_allocator, 
+        VkInstance instance,
+        const VkDebugUtilsMessengerCreateInfoEXT* p_create_info,
+        const VkAllocationCallbacks* p_allocator,
         VkDebugUtilsMessengerEXT* p_debug_messenger
     )
     {
@@ -55,8 +59,8 @@ namespace kas::vulkan::utils {
     }
 
     void destroy_debug_utils_messenger_ext(
-        VkInstance instance, 
-        VkDebugUtilsMessengerEXT debug_messenger, 
+        VkInstance instance,
+        VkDebugUtilsMessengerEXT debug_messenger,
         const VkAllocationCallbacks* p_allocator
     )
     {
@@ -105,7 +109,15 @@ namespace kas::vulkan::utils {
         };
 
         #ifdef _WIN32
-            extensions.push_back("VK_KHR_win32_surface");
+            extensions.push_back(VK_KHR_SURFACE_EXTENSION_NAME);
+            extensions.push_back(VK_KHR_WIN32_SURFACE_EXTENSION_NAME);
+        #elif defined(KAS_PLATFORM_LINUX)
+            // linux backend is using sdl so
+            uint32_t extension_count = 0;
+            char const * const * sdl_extensions = SDL_Vulkan_GetInstanceExtensions(&extension_count);
+            if (sdl_extensions) {
+                extensions.insert(extensions.end(), sdl_extensions, sdl_extensions + extension_count);
+            }
         #endif
 
         if (enable_validation_layers) {
@@ -157,7 +169,7 @@ namespace kas::vulkan::utils {
 
     QueueFamilyIndices find_queue_families(VkPhysicalDevice device, Surface& surface) {
         QueueFamilyIndices indices;
-        
+
         uint32_t queue_family_count = 0;
         vkGetPhysicalDeviceQueueFamilyProperties(device, &queue_family_count, nullptr);
 
@@ -165,7 +177,7 @@ namespace kas::vulkan::utils {
         vkGetPhysicalDeviceQueueFamilyProperties(device, &queue_family_count, queue_families.data());
 
         VkBool32 present_support = false;
-        
+
         int i = 0;
         for (const auto& queue_family : queue_families) {
             vkGetPhysicalDeviceSurfaceSupportKHR(device, i, surface.raw(), &present_support);

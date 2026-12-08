@@ -1,22 +1,25 @@
 struct VertexInput {
     float3 position : POSITION;
-    float3 color : COLOR;
+    float2 tex_coord : TEXCOORD;
 };
 
 struct VertexOutput {
     float4 position : SV_Position;
-    float3 color : COLOR0;
+    float2 tex_coord : TEXCOORD0;
 };
+
+Texture2D albedo: register(t0);
+SamplerState linear_sampler : register(s1);
 
 [shader("vertex")]
 VertexOutput vertexMain(VertexInput input) {
     VertexOutput output;
     output.position = float4(input.position, 1.0);
-    output.color = input.color;
+    output.tex_coord = input.tex_coord;
     return output;
 }
 
 [shader("fragment")]
 float4 fragmentMain(VertexOutput input) : SV_Target {
-    return float4(input.color, 1.0);
+    return albedo.Sample(linear_sampler, input.tex_coord);
 }

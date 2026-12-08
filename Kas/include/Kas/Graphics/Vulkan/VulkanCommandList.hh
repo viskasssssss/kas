@@ -2,12 +2,31 @@
 
 #include "Kas/Graphics/CommandList.hh"
 #include "Kas/Graphics/Vulkan/VulkanSwapChain.hh"
+#include "nvrhi/nvrhi.h"
 
 #include <nvrhi/vulkan.h>
+#include <shared_mutex>
 
 namespace kas {
 
     class VulkanGraphicsAPI;
+
+    // from https://github.com/NVIDIA-RTX/Donut
+    class BindingCache
+    {
+    public:
+        BindingCache(::nvrhi::IDevice* device)
+            : m_device(device)
+        { }
+
+        ::nvrhi::BindingSetHandle get_cached_binding_set(const ::nvrhi::BindingSetDesc& desc, ::nvrhi::IBindingLayout* layout);
+        ::nvrhi::BindingSetHandle get_or_create_binding_set(const ::nvrhi::BindingSetDesc& desc, ::nvrhi::IBindingLayout* layout);
+        void Clear();
+    private:
+        ::nvrhi::DeviceHandle m_device;
+        std::unordered_map<size_t, ::nvrhi::BindingSetHandle> m_binding_sets;
+        std::shared_mutex m_mutex;
+    };
 
     class VulkanCommandList : public CommandList {
     public:
@@ -24,6 +43,9 @@ namespace kas {
 
         virtual void bind_state(VertexBuffer& vb, IndexBuffer& ib, Shader& shader) override;
 
+        virtual void bind_textures(const std::vector<Ref<Texture2D>>& textures) override;
+        virtual void clean_bindings() override;
+
         static Ref<VulkanCommandList> create(::nvrhi::DeviceHandle nvrhi_device, VulkanGraphicsAPI& api) {
             return create_ref<VulkanCommandList>(nvrhi_device, api);
         }
@@ -32,6 +54,9 @@ namespace kas {
     private:
         ::nvrhi::DeviceHandle m_nvrhi_device;
         ::nvrhi::CommandListHandle m_command_list;
+        ::nvrhi::BindingSetDesc m_binding_desc;
+        BindingCache m_binding_cache;
+
         VulkanGraphicsAPI& m_api;
     };
 

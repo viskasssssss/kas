@@ -8,6 +8,7 @@
 #include "Kas/Event/ApplicationEvent.hh"
 #include "Kas/Graphics/API.hh"
 #include "Kas/Graphics/Shader.hh"
+#include "Kas/Graphics/Texture.hh"
 
 namespace kas {
     class KAS_API Application {
@@ -38,6 +39,7 @@ namespace kas {
         Ref<Shader> m_shader;
         Ref<VertexBuffer> m_vertex_buffer;
         Ref<IndexBuffer> m_index_buffer;
+        Ref<Texture2D> m_texture;
 
         static Application* s_instance;
     };

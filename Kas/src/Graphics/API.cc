@@ -7,8 +7,8 @@ namespace kas {
 
     GraphicsAPI::API GraphicsAPI::s_api = GraphicsAPI::API::Vulkan;
 
-	Scope<GraphicsAPI> GraphicsAPI::create()
-	{
+    Scope<GraphicsAPI> GraphicsAPI::create()
+    {
 		switch (s_api)
 		{
 			case GraphicsAPI::API::None:   KAS_CORE_ASSERT(false, "Illegal Graphics API: None"); return nullptr;

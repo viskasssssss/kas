@@ -140,7 +140,7 @@ namespace kas::nvrhi {
 
         std::string current_source;
         if (!utils::read_text_file(shader_path, current_source)) {
-            
+
             KAS_CORE_ERROR("Failed to read shader file: {}", shader_path);
             return false;
         }
@@ -190,7 +190,7 @@ namespace kas::nvrhi {
 
         if (diagnostics && diagnostics->getBufferSize() > 0) {
             KAS_CORE_ERROR(
-                "\n{}", 
+                "\n{}",
                 static_cast<const char*>(diagnostics->getBufferPointer())
             );
         }
@@ -225,6 +225,58 @@ namespace kas::nvrhi {
         utils::write_binary_file(cached_orig_path, current_source.data(), current_source.size());
 
         return true;
+    }
+
+    ::nvrhi::TextureHandle load_texture_from_file(
+        ::nvrhi::IDevice* device,
+        ::nvrhi::ICommandList* command_list,
+        const std::string& filepath,
+        bool is_srgb)
+    {
+        int width = 0;
+        int height = 0;
+        int channels = 0;
+
+        stbi_set_flip_vertically_on_load(true);
+        stbi_uc* pixels = stbi_load(filepath.c_str(), &width, &height, &channels, STBI_rgb_alpha);
+        if (!pixels)
+        {
+            KAS_CORE_ERROR("Failed to load texture image: {}", filepath);
+            return nullptr;
+        }
+
+        ::nvrhi::TextureDesc desc;
+        desc.width = static_cast<uint32_t>(width);
+        desc.height = static_cast<uint32_t>(height);
+        desc.format = is_srgb ? ::nvrhi::Format::SRGBA8_UNORM : ::nvrhi::Format::RGBA8_UNORM;
+        desc.debugName = filepath;
+        desc.initialState = ::nvrhi::ResourceStates::ShaderResource;
+        desc.keepInitialState = true;
+
+        ::nvrhi::TextureHandle texture = device->createTexture(desc);
+        if (!texture)
+        {
+            stbi_image_free(pixels);
+            KAS_CORE_ERROR("Failed to create texture: {}", filepath);
+            return nullptr;
+        }
+
+        const size_t rowPitch = static_cast<size_t>(width) * 4;
+
+        command_list->open();
+        command_list->writeTexture(
+            texture,
+            /* arraySlice = */ 0,
+            /* mipLevel = */ 0,
+            pixels,
+            rowPitch
+        );
+        command_list->close();
+        device->executeCommandList(command_list);
+
+        stbi_image_free(pixels);
+
+        return texture;
     }
 
 }
