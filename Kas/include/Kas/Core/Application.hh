@@ -2,6 +2,7 @@
 
 #include "Kas/Core/Defines.hh"
 
+#include "Kas/Graphics/Buffer.hh"
 #include "Kas/OS/Window.hh"
 #include "Kas/Layer/LayerStack.hh"
 #include "Kas/Event/Event.hh"
@@ -39,6 +40,7 @@ namespace kas {
         Ref<Shader> m_shader;
         Ref<VertexBuffer> m_vertex_buffer;
         Ref<IndexBuffer> m_index_buffer;
+        Ref<UniformBuffer> m_uniform_buffer;
         Ref<Texture2D> m_texture;
 
         static Application* s_instance;

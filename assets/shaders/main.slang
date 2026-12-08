@@ -8,8 +8,14 @@ struct VertexOutput {
     float2 tex_coord : TEXCOORD0;
 };
 
+struct Constants
+{
+    float4 color;
+};
+
 Texture2D albedo: register(t0);
 SamplerState linear_sampler : register(s1);
+ConstantBuffer<Constants> constants : register(b2);
 
 [shader("vertex")]
 VertexOutput vertexMain(VertexInput input) {
@@ -21,5 +27,5 @@ VertexOutput vertexMain(VertexInput input) {
 
 [shader("fragment")]
 float4 fragmentMain(VertexOutput input) : SV_Target {
-    return albedo.Sample(linear_sampler, input.tex_coord);
+    return albedo.Sample(linear_sampler, input.tex_coord) * constants.color;
 }

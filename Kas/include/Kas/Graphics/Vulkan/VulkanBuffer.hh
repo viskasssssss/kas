@@ -3,6 +3,7 @@
 #include "Kas/Graphics/API.hh"
 #include "Kas/Graphics/Buffer.hh"
 #include "Kas/Graphics/Vulkan/VulkanAPI.hh"
+#include "slang.h"
 
 #include <nvrhi/vulkan.h>
 
@@ -17,8 +18,6 @@ namespace kas {
 		virtual void set_data(const void* data, uint64_t size) override;
 
         ::nvrhi::BufferHandle raw() const { return m_vertex_buffer; }
-    private:
-        void build_input_layout();
     private:
         ::nvrhi::BufferHandle m_vertex_buffer;
         uint64_t m_size;
@@ -41,4 +40,20 @@ namespace kas {
 
         VulkanGraphicsAPI& m_api;
 	};
+
+	class VulkanUniformBuffer : public UniformBuffer
+    {
+    public:
+        VulkanUniformBuffer(GraphicsAPI& api, uint64_t size);
+        virtual ~VulkanUniformBuffer() override;
+
+        virtual void set_data(const void* data, uint64_t size) override;
+
+        ::nvrhi::BufferHandle raw() const { return m_uniform_buffer; }
+    private:
+        ::nvrhi::BufferHandle m_uniform_buffer;
+        uint64_t m_size;
+
+        VulkanGraphicsAPI& m_api;
+    };
 }

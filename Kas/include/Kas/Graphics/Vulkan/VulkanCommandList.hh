@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Kas/Graphics/Buffer.hh"
 #include "Kas/Graphics/CommandList.hh"
 #include "Kas/Graphics/Vulkan/VulkanSwapChain.hh"
 #include "nvrhi/nvrhi.h"
@@ -44,6 +45,7 @@ namespace kas {
         virtual void bind_state(VertexBuffer& vb, IndexBuffer& ib, Shader& shader) override;
 
         virtual void bind_textures(const std::vector<Ref<Texture2D>>& textures) override;
+        virtual void bind_uniform_buffers(const std::vector<Ref<UniformBuffer>>& buffers) override;
         virtual void clean_bindings() override;
 
         static Ref<VulkanCommandList> create(::nvrhi::DeviceHandle nvrhi_device, VulkanGraphicsAPI& api) {
@@ -55,6 +57,7 @@ namespace kas {
         ::nvrhi::DeviceHandle m_nvrhi_device;
         ::nvrhi::CommandListHandle m_command_list;
         ::nvrhi::BindingSetDesc m_binding_desc;
+        uint32_t m_binding_slot;
         BindingCache m_binding_cache;
 
         VulkanGraphicsAPI& m_api;

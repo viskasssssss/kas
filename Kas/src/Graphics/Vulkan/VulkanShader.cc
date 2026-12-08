@@ -4,6 +4,7 @@
 #include "Kas/Graphics/Vulkan/VulkanShader.hh"
 #include "Kas/Graphics/Vulkan/VulkanAPI.hh"
 #include "Kas/Graphics/NVRHI/NVRHISys.hh"
+#include "nvrhi/nvrhi.h"
 
 namespace kas {
 
@@ -94,6 +95,9 @@ namespace kas {
                 case BindingType::Texture2D:
                     binding_layout_desc.addItem(::nvrhi::BindingLayoutItem::Texture_SRV(binding_slot++));
                     binding_layout_desc.addItem(::nvrhi::BindingLayoutItem::Sampler(binding_slot++));
+                    break;
+                case BindingType::UniformBuffer:
+                    binding_layout_desc.addItem(::nvrhi::BindingLayoutItem::ConstantBuffer(binding_slot++));
                     break;
                 case BindingType::None:
                     KAS_CORE_ASSERT(false, "Found BindingType::None");

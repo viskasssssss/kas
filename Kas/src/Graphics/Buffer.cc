@@ -42,4 +42,16 @@ namespace kas {
 		return nullptr;
 	}
 
+	Ref<UniformBuffer> UniformBuffer::create(GraphicsAPI& api, uint64_t size)
+	{
+		switch (GraphicsAPI::get_api())
+		{
+			case GraphicsAPI::API::None:    KAS_CORE_ASSERT(false, "Illegal Graphics API: None"); return nullptr;
+			case GraphicsAPI::API::Vulkan:  return create_ref<VulkanUniformBuffer>(api, size);
+		}
+
+		KAS_CORE_ASSERT(false, "Unknown GraphicsAPI");
+		return nullptr;
+	}
+
 }

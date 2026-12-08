@@ -1,3 +1,4 @@
+#include "Kas/Graphics/Buffer.hh"
 #include "kpch.hh"
 #include "Kas/Graphics/Vulkan/VulkanAPI.hh"
 
@@ -76,6 +77,10 @@ namespace kas {
 
     Ref<Texture2D> VulkanGraphicsAPI::create_texture_2d(const std::string& filepath) {
         return Texture2D::create(*this, filepath);
+    }
+
+    Ref<UniformBuffer> VulkanGraphicsAPI::create_uniform_buffer(uint32_t size) {
+        return UniformBuffer::create(*this, size);
     }
 
     Ref<VertexBuffer> VulkanGraphicsAPI::create_vertex_buffer(uint64_t size) {

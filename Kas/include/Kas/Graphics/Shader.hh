@@ -10,7 +10,7 @@ namespace kas {
 
     enum class BindingType
 	{
-		None = 0, Texture2D
+		None = 0, Texture2D, UniformBuffer
 	};
 
     class BindingLayout {

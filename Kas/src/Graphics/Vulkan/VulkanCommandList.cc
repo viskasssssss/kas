@@ -172,15 +172,22 @@ namespace kas {
     }
 
     void VulkanCommandList::bind_textures(const std::vector<Ref<Texture2D>>& textures) {
-        uint32_t slot = 0; // или начальный слот текстур из BindingLayout
         for (const auto& texture : textures) {
             auto& converted = static_cast<VulkanTexture2D&>(*texture);
-            m_binding_desc.addItem(::nvrhi::BindingSetItem::Texture_SRV(slot++, converted.raw()));
-            m_binding_desc.addItem(::nvrhi::BindingSetItem::Sampler(slot++, converted.sampler()));
+            m_binding_desc.addItem(::nvrhi::BindingSetItem::Texture_SRV(m_binding_slot++, converted.raw()));
+            m_binding_desc.addItem(::nvrhi::BindingSetItem::Sampler(m_binding_slot++, converted.sampler()));
         }
     }
 
+     void VulkanCommandList::bind_uniform_buffers(const std::vector<Ref<UniformBuffer>>& buffers) {
+         for (const auto& buffer : buffers) {
+             auto& converted = static_cast<VulkanUniformBuffer&>(*buffer);
+             m_binding_desc.addItem(::nvrhi::BindingSetItem::ConstantBuffer(m_binding_slot++, converted.raw()));
+         }
+     }
+
     void VulkanCommandList::clean_bindings() {
         m_binding_desc = ::nvrhi::BindingSetDesc();
+        m_binding_slot = 0;
     }
 }

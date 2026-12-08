@@ -125,4 +125,15 @@ namespace kas {
 		static Ref<IndexBuffer> create(GraphicsAPI& api, uint32_t* indices, uint64_t size);
 	};
 
+	class UniformBuffer
+	{
+	public:
+	    virtual ~UniformBuffer() = default;
+
+		virtual void set_data(const void* data, uint64_t size) = 0;
+
+		static Ref<UniformBuffer> create(GraphicsAPI& api, uint64_t size);
+
+	};
+
 }

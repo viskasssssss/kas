@@ -2,6 +2,7 @@
 
 #include "Kas/Core/Defines.hh"
 
+#include "Kas/Graphics/Buffer.hh"
 #include "Kas/Graphics/CommandList.hh"
 #include "Kas/Graphics/Texture.hh"
 #include "vulkan/vulkan.hpp"
@@ -25,6 +26,7 @@ namespace kas {
 		virtual void init() = 0;
 
 		virtual Ref<Texture2D> create_texture_2d(const std::string& filepath) = 0;
+		virtual Ref<UniformBuffer> create_uniform_buffer(uint32_t size) = 0;
 		virtual Ref<VertexBuffer> create_vertex_buffer(uint64_t size) = 0;
 		virtual Ref<VertexBuffer> create_vertex_buffer(float* vertices, uint64_t size) = 0;
 		virtual Ref<IndexBuffer> create_index_buffer(uint32_t* indices, uint64_t count) = 0;

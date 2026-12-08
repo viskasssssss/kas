@@ -5,10 +5,15 @@
 #include "Kas/Core/Application.hh"
 
 #include "Kas/Core/Log.hh"
+#include "slang.h"
 
 namespace kas {
 
     Application* Application::s_instance = nullptr;
+
+    struct Constants {
+        math::vec4 color;
+    };
 
     Application::Application() {
         KAS_CORE_ASSERT(!s_instance, "Application already exists");
@@ -25,7 +30,8 @@ namespace kas {
                 { ShaderDataType::Float2, "TEXCOORD" },
             },
             BindingLayout {{
-                BindingType::Texture2D
+                BindingType::Texture2D,
+                BindingType::UniformBuffer
             }}
         );
         if (m_shader->is_valid()) {
@@ -49,6 +55,12 @@ namespace kas {
         m_vertex_buffer = m_gapi->create_vertex_buffer(vertices, sizeof(vertices));
 
         m_index_buffer = m_gapi->create_index_buffer(indices, sizeof(indices));
+
+        Constants constants{
+            { 1, 0, 1, 0 }
+        };
+        m_uniform_buffer = m_gapi->create_uniform_buffer(sizeof(Constants));
+        m_uniform_buffer->set_data(&constants, sizeof(Constants));
 
         m_texture = m_gapi->create_texture_2d("assets/textures/cat0.jpg");
     }
@@ -100,6 +112,7 @@ namespace kas {
             auto command_list = m_gapi->get_command_list();
             command_list->clear_color({ 0.1f, 0.12f, 0.16f });
             command_list->bind_textures({ m_texture });
+            command_list->bind_uniform_buffers({ m_uniform_buffer });
             command_list->bind_state(*m_vertex_buffer, *m_index_buffer, *m_shader);
             command_list->draw_indexed(6);
             m_gapi->end_render_pass();

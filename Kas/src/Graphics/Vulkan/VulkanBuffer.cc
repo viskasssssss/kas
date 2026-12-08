@@ -68,10 +68,6 @@ namespace kas {
         nvrhi_device->executeCommandList(nvrhi_command_list);
     }
 
-    void VulkanVertexBuffer::build_input_layout() {
-        
-    }
-
     VulkanIndexBuffer::VulkanIndexBuffer(GraphicsAPI& api, uint32_t* indices, uint64_t size)
         : m_api(dynamic_cast<VulkanGraphicsAPI&>(api)) {
         Ref<CommandList> command_list = m_api.get_command_list();
@@ -97,5 +93,52 @@ namespace kas {
         m_api.get_device().nvrhi()->waitForIdle();
 
         m_index_buffer = nullptr;
+    }
+
+    VulkanUniformBuffer::VulkanUniformBuffer(GraphicsAPI& api, uint64_t size)
+        : m_api(dynamic_cast<VulkanGraphicsAPI&>(api)), m_size(size) {
+        auto nvrhi_device = m_api.get_device().nvrhi();
+
+        uint64_t aligned_size = (size + 255) & ~255ULL;
+
+        auto ub_desc = ::nvrhi::BufferDesc()
+            .setByteSize(aligned_size)
+            .setIsConstantBuffer(true)
+            .setIsVolatile(false)
+            .setInitialState(::nvrhi::ResourceStates::ConstantBuffer)
+            .setKeepInitialState(true);
+
+        m_uniform_buffer = nvrhi_device->createBuffer(ub_desc);
+        KAS_CORE_ASSERT(m_uniform_buffer, "(Vulkan) Failed to create uniform buffer");
+    }
+
+    void VulkanUniformBuffer::set_data(const void* data, uint64_t size) {
+        auto nvrhi_device = m_api.get_device().nvrhi();
+        Ref<CommandList> command_list = m_api.get_command_list();
+        auto nvrhi_command_list = static_cast<VulkanCommandList*>(command_list.get())->raw();
+        if (!m_uniform_buffer || size != m_size) {
+            uint64_t alignedSize = (size + 255) & ~255ULL;
+
+            auto ub_desc = ::nvrhi::BufferDesc()
+                .setByteSize(alignedSize)
+                .setIsConstantBuffer(true)
+                .setIsVolatile(false)
+                .setInitialState(::nvrhi::ResourceStates::ConstantBuffer)
+                .setKeepInitialState(true);
+
+            m_uniform_buffer = nvrhi_device->createBuffer(ub_desc);
+            m_size = size;
+        }
+
+        nvrhi_command_list->open();
+        nvrhi_command_list->writeBuffer(m_uniform_buffer, data, size);
+        nvrhi_command_list->close();
+        nvrhi_device->executeCommandList(nvrhi_command_list);
+    }
+
+    VulkanUniformBuffer::~VulkanUniformBuffer() {
+        m_api.get_device().nvrhi()->waitForIdle();
+
+        m_uniform_buffer = nullptr;
     }
 }

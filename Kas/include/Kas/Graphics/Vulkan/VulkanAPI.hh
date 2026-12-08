@@ -22,6 +22,7 @@ namespace kas {
 		virtual void init() override;
 
 		virtual Ref<Texture2D> create_texture_2d(const std::string& filepath) override;
+		virtual Ref<UniformBuffer> create_uniform_buffer(uint32_t size) override;
         virtual Ref<VertexBuffer> create_vertex_buffer(uint64_t size) override;
 		virtual Ref<VertexBuffer> create_vertex_buffer(float* vertices, uint64_t size) override;
 		virtual Ref<IndexBuffer> create_index_buffer(uint32_t* indices, uint64_t count) override;
