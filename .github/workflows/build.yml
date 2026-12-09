@@ -31,6 +31,7 @@ jobs:
             libxinerama-dev \
             libxcursor-dev \
             libxi-dev \
+            libxtst-dev \
             libwayland-dev \
             libxkbcommon-dev
 
